@@ -96,7 +96,7 @@ export function music(name, position = () => 0) {
   restart();
 }
 
-const label = () => { for (const b of document.querySelectorAll('[data-sound]')) b.textContent = `Sound: ${on ? 'on' : 'off'}${b.dataset.sound}`; };
+const label = () => { for (const b of document.querySelectorAll('[data-sound]')) b.textContent = `Sound: ${on ? 'on' : 'off'}${matchMedia('(pointer: coarse)').matches ? '' : b.dataset.sound}`; };
 function toggle() {
   on = !on;
   try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch {}

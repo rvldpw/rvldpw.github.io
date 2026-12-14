@@ -253,7 +253,7 @@ const BOOT = [
 ];
 const end = () => walk.offsetHeight - innerHeight;
 const behavior = () => state.zooming ? 'smooth' : 'auto';
-let inside = false;
+let inside = false, leaving = false, lastP = 0;
 
 function reveal() {
   root.classList.add('inside');
@@ -291,7 +291,9 @@ function update() {
   const p = travel > 0 ? clamp(scrollY / travel) : 1;
   state.p = p;
   state.visible = p < .96;
-  if (!inside && p >= .86) enter();
+  if (leaving && (p < .74 || p > lastP)) leaving = false;     // the walk back is over, or they turned round
+  lastP = p;
+  if (!inside && !leaving && p >= .86) enter();
   else if (inside && p < .74) leave();            // the gap stops it flickering at the edge
   const chrome = clamp(1 - p * 5);
   if (chrome < 1) openMenu(false);
@@ -302,7 +304,10 @@ function goTo(id, game) {
   if (id === 'arcade') return openArcade(game);
   if (id === 'signal') return openSignal();
   if (id === 'database') return openDatabase();
-  if (id === 'top') return scrollTo({ top: 0, behavior: behavior() });
+  if (id === 'top') {
+    if (inside) { leaving = true; lastP = state.p; leave(); }   // the screen goes at once, then the camera walks back
+    return scrollTo({ top: 0, behavior: behavior() });
+  }
   const section = $(id);
   if (!section || !scroller.contains(section)) return;
   const away = scrollY < end() - 2;
@@ -696,6 +701,7 @@ addEventListener('scroll', () => {
   requestAnimationFrame(() => { queued = false; update(); });
 }, { passive: true });
 addEventListener('resize', () => {
+  if (inside) scrollTo(0, end());                  // turning the phone must not throw you back into the room
   update();
   clearTimeout(resizing);
   resizing = setTimeout(shape, 150);

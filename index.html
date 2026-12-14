@@ -23,10 +23,10 @@
 <link rel="stylesheet" href="/assets/css/style.css">
 
 <!-- Runs before first paint so the page does not jump.
-     The camera walk follows the reduced-motion setting unless the visitor chose with the Motion button. -->
+     The camera walk is on for everyone; the Motion button turns it off and that choice is remembered. -->
 <script>{
   let saved; try { saved = localStorage.getItem('motion'); } catch {}
-  document.documentElement.classList.toggle('zoom', saved ? saved === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  document.documentElement.classList.toggle('zoom', saved !== 'off');
 }</script>
 
 <script type="importmap">
@@ -209,7 +209,7 @@
   <div class="boot">
     <pre id="bootLog"></pre>
     <div class="load"><i id="bootBar"></i></div>
-    <p class="dim">press any key to skip</p>
+    <p class="dim"><span class="kbd-hint">press any key</span><span class="tap-hint">tap</span> to skip</p>
   </div>
 </div>
 
@@ -252,11 +252,11 @@
     <canvas id="signalView" role="img" aria-label="Animated text-art portrait of Rivaldi, bobbing to a beat while pixel sunglasses drop onto the face and meme captions appear. With sound on, wide screens get two more copies who sing along"></canvas>
     <div class="sig-controls">
       <button type="button" class="btn" id="signalPause">Pause [P]</button>
-      <button type="button" class="btn" id="signalReplay">Replay [0]</button>
+      <button type="button" class="btn" id="signalReplay">Replay<span class="kbd-hint"> [0]</span></button>
       <button type="button" class="btn" data-sound=" [M]">Sound: off [M]</button>
       <p id="signalState"></p>
       <p id="signalBar" aria-hidden="true"></p>
-      <button type="button" class="back" data-close>Return to terminal [Esc]</button>
+      <button type="button" class="back" data-close>Return to terminal<span class="kbd-hint"> [Esc]</span></button>
     </div>
   </div>
   <svg class="bezel" aria-hidden="true"><use href="#bezelMask"/><use href="#bezelEdge"/></svg>
@@ -267,7 +267,7 @@
 <dialog class="db" id="db" aria-labelledby="dbTitle">
   <div class="db-win">
     <div class="cab-bar">
-      <span id="dbTitle"><b>rivaldi@mcn</b>:~/database$ duckdb milb-game-logs.db</span>
+      <span id="dbTitle"><span class="wide"><b>rivaldi@mcn</b>:</span>~/database$ duckdb milb-game-logs.db</span>
       <a href="https://huggingface.co/datasets/rvlpw/milb-game-logs" target="_blank" rel="noopener">huggingface.co/datasets/rvlpw ↗</a>
       <button type="button" class="x" data-close aria-label="Close the database" title="Close (Esc)"></button>
     </div>
@@ -307,7 +307,7 @@
 <dialog class="cabinet" id="arcade" aria-labelledby="arcadeTitle">
   <div class="cab">
     <div class="cab-bar">
-      <span id="arcadeTitle"><b>rivaldi@mcn</b>:~/arcade · you found the hidden games</span>
+      <span id="arcadeTitle"><span class="wide"><b>rivaldi@mcn</b>:</span>~/arcade<span class="wide"> · you found the hidden games</span></span>
       <button type="button" class="snd" data-sound>Sound: off</button>
       <button type="button" class="x" data-close aria-label="Leave the arcade" title="Leave (Esc)"></button>
     </div>

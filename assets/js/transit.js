@@ -7,6 +7,7 @@ window.transit = (() => {
   const log = document.getElementById('bootLog');
   const bar = document.getElementById('bootBar');
   const ERROR = 460, LINE = 170, HOLD = 280;       // milliseconds
+  const phone = matchMedia('(max-width: 860px)');   // small screens fade and load; full-screen static looks broken there
   let frame = 0, fade, finish = null, seen = false;
 
   function noise(strength) {                        // dim static with a few torn lines, no hard flashes
@@ -36,8 +37,13 @@ window.transit = (() => {
     finish = null;
     cancelAnimationFrame(frame);
     reveal();
+    away();
+  }
+
+  function away() {                                 // fade the overlay off whatever is underneath
+    clearTimeout(fade);
     box.classList.add('out');
-    fade = setTimeout(stop, 220);
+    fade = setTimeout(stop, phone.matches ? 360 : 220);
   }
 
   function play(draw) {
@@ -48,30 +54,33 @@ window.transit = (() => {
     frame = requestAnimationFrame(step);
   }
 
-  // Full boot the first time, a short glitch after that.
+  // Full boot the first time, a short glitch (a plain fade on phones) after that.
   function enter(lines, reveal) {
     stop();
     finish = reveal;
-    const short = seen;
+    const short = seen, soft = phone.matches;
+    const lead = soft ? 220 : ERROR, line = soft ? 80 : LINE, hold = soft ? 160 : HOLD;
     seen = true;
     box.hidden = false;
-    box.className = 'transit';
+    box.className = soft ? 'transit soft' : 'transit';
     log.textContent = '';
     bar.style.width = '0';
     play(t => {
-      if (t < ERROR) return noise(.35 + .65 * t / ERROR);
+      if (t < lead) { if (!soft) noise(.35 + .65 * t / lead); return; }
       if (short) { done(); return false; }
-      box.className = 'transit loading';
-      const count = Math.min(lines.length, Math.floor((t - ERROR) / LINE) + 1);
+      box.classList.add('loading');
+      const count = Math.min(lines.length, Math.floor((t - lead) / line) + 1);
       log.textContent = lines.slice(0, count).join('\n');
       bar.style.width = `${count / lines.length * 100}%`;
-      if (t > ERROR + lines.length * LINE + HOLD) { done(); return false; }
+      if (t > lead + lines.length * line + hold) { done(); return false; }
     });
   }
 
   function leave() {
-    stop();
     finish = null;
+    cancelAnimationFrame(frame);
+    if (phone.matches) return away();               // the screen fades and the camera walks back: no static
+    stop();
     box.hidden = false;
     box.className = 'transit quick';
     play(t => {
@@ -80,7 +89,7 @@ window.transit = (() => {
     });
   }
 
-  for (const type of ['keydown', 'pointerdown']) addEventListener(type, e => {
+  for (const type of ['keydown', 'click']) addEventListener(type, e => {     // click, not pointerdown: a swipe is not a skip
     if (!finish) return;
     e.preventDefault();
     e.stopImmediatePropagation();

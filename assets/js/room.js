@@ -14,7 +14,7 @@ import { createScreens } from './screens.js';
 
 const DEG = Math.PI / 180;
 const CAM = { pos: new THREE.Vector3(0.735, 0.484, 0.686), pitch: 1.4, yaw: 48.4, roll: -1.3, focal: 1380 }; // focal in photo pixels
-const SCREEN = { x: -0.027, y: 0.2985, z: -0.008, w: 0.56, h: 0.419 };                                       // main TV glass
+const SCREEN = { x: 0, y: 0.2985, z: -0.008, w: 0.56, h: 0.419 };                                       // main TV glass
 const clamp = v => Math.min(1, Math.max(0, v));
 
 const room = document.querySelector('.room');
@@ -242,7 +242,7 @@ const stickerBall = (ctx, w) => {
   for (const side of [-1, 1]) { ctx.beginPath(); ctx.arc(w / 2 + side * w * 0.56, w / 2, w * 0.4, side > 0 ? 2.2 : -0.95, side > 0 ? 4.08 : 0.95); ctx.stroke(); }
 };
 
-const main = television({ x: 0, w: 0.683, h: 0.564, depth: 0.52, screen: [-0.307, 0.253, 0.089, 0.508], feed: screens.main, gain: 1.08, brand: 'PLAYERTRON', go: 'arcade:night' });
+const main = television({ x: 0, w: 0.683, h: 0.564, depth: 0.52, screen: [-0.28, 0.28, 0.089, 0.508], feed: screens.main, gain: 1.08, brand: 'PLAYERTRON', go: 'arcade:night' });
 add(box(0.66, 0.016, 0.03, 0.006), casing, 0, 0.052, -0.006, main);           // lower lip like the big set in the photo
 add(box(0.67, 0.012, 0.034, 0.005), casing, 0, 0.012, -0.004, main);
 sticker(main, stickerText('PRO', '#e23b4e'), 0.036, 0.024, -0.29, 0.532, 0.0009, 0, 8);
@@ -252,11 +252,11 @@ sticker(main, stickerBall, 0.06, 0.06, 0.3402, 0.3, -0.12, 90, 12);
 sticker(main, stickerText('GG!', '#d6325e'), 0.065, 0.044, 0.3402, 0.21, -0.07, 90, 6);
 sticker(main, stickerText('LV.99', '#1f8a5f'), 0.08, 0.04, 0.3402, 0.12, -0.11, 90, -4);
 
-const top = television({ x: -0.01, y: 0.562, z: 0.054, w: 0.411, h: 0.384, depth: 0.42, yaw: 11.7, screen: [-0.195, 0.158, 0.108, 0.368], feed: screens.top, brand: 'RVLD', controls: 'vcr', go: 'arcade:night' });
+const top = television({ x: 0, y: 0.562, z: 0.054, w: 0.411, h: 0.384, depth: 0.42, screen: [-0.1765, 0.1765, 0.108, 0.368], feed: screens.top, brand: 'RVLD', controls: 'vcr', go: 'arcade:night' });
 sticker(top, stickerText('MVP', '#c98a12', '#2a1600'), 0.055, 0.07, 0.2045, 0.21, -0.07, 90, 9);
-const upper = television({ x: -0.634, y: 0.479, z: -0.044, w: 0.416, h: 0.386, depth: 0.4, yaw: 5.6, screen: [-0.172, 0.15, 0.086, 0.368], feed: screens.upper, lines: 192, gain: 0.62, brand: 'PIXELON', go: 'arcade:bricks' });
-television({ x: -0.571, z: 0.014, w: 0.439, h: 0.406, depth: 0.42, yaw: -1.7, screen: [-0.11, 0.176, 0.106, 0.36], feed: screens.lower, lines: 192, gain: 0.75, brand: 'KURO', go: 'arcade:snake' });
-const far = television({ x: -0.976, z: 0.013, w: 0.306, h: 0.416, depth: 0.38, yaw: 7, screen: [-0.142, 0.136, 0.108, 0.372], feed: screens.far, lines: 192, gain: 1.25, brand: 'MINIVISION', go: 'arcade:night' });
+const upper = television({ x: -0.634, y: 0.479, z: -0.044, w: 0.416, h: 0.386, depth: 0.4, yaw: 5.6, screen: [-0.161, 0.161, 0.086, 0.368], feed: screens.upper, lines: 192, gain: 0.62, brand: 'PIXELON', go: 'arcade:bricks' });
+television({ x: -0.571, z: 0.014, w: 0.439, h: 0.406, depth: 0.42, yaw: -1.7, screen: [-0.143, 0.143, 0.106, 0.36], feed: screens.lower, lines: 192, gain: 0.75, brand: 'KURO', go: 'arcade:snake' });
+const far = television({ x: -0.976, z: 0.013, w: 0.306, h: 0.416, depth: 0.38, yaw: 7, screen: [-0.139, 0.139, 0.108, 0.372], feed: screens.far, lines: 192, gain: 1.25, brand: 'MINIVISION', go: 'arcade:night' });
 sticker(far, stickerText('2P', '#8a54c9'), 0.04, 0.03, -0.1, 0.06, 0.0009, 0, -9);
 
 // VCR and set-top deck between the sets
@@ -1157,8 +1157,8 @@ function resize() {
     a,
     fov: 2 * Math.atan(fh / CAM.focal) / DEG,
     window: [2 * fw, 2 * fh, px - 666.5 + fw - hw, py - 1000 + fh - hh, 2 * hw, 2 * hh],
-    // fill a wide window with the screen; on a phone show its whole width instead of cropping it
-    close: (a >= 1 ? 0.86 * Math.min(SCREEN.h, SCREEN.w / a) : 1.1 * SCREEN.w / a) / (2 * Math.tan(20 * DEG))
+    // fill a wide window with the screen; on a phone show the whole set (0.683 m wide) instead of cropping it
+    close: (a >= 1 ? 0.86 * Math.min(SCREEN.h, SCREEN.w / a) : 1.04 * 0.683 / a) / (2 * Math.tan(20 * DEG))
   };
   dirty = true;
 }
@@ -1179,13 +1179,15 @@ function aim(p) {
   camera.rotateX(pointer.sy * 0.014 * k);
 }
 
+let eased = 0;
 function render(ms) {
   requestAnimationFrame(render);
   const { zooming, visible } = state;
-  const p = zooming ? state.p : 0;                  // motion off: the camera stays put
-  const covered = document.querySelector('dialog[open]');
+  const covered = document.documentElement.classList.contains('inside') || document.querySelector('dialog[open]');   // no drawing behind the terminal
   if (visible && !covered && tickClock()) dirty = true;   // the wall clock keeps time either way
   if (!visible || (!zooming && !dirty) || (!dirty && covered)) return;
+  eased = zooming ? eased + (state.p - eased) * 0.2 : 0;   // the walk glides rather than stepping with each scroll event
+  const p = eased;                                  // motion off: the camera stays put
   const t = zooming ? ms / 1000 : 2.2;              // motion off: one still picture
   pointer.sx += ((zooming ? pointer.x : 0) - pointer.sx) * 0.06;
   pointer.sy += ((zooming ? pointer.y : 0) - pointer.sy) * 0.06;

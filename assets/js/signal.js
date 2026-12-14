@@ -192,7 +192,7 @@ function labels() {
   const done = Math.round(position() / LOOP * 24);             // short enough for a phone
   $('signalState').textContent = paused ? 'PAUSED' : 'PLAYING';
   $('signalBar').textContent = `[${'='.repeat(done)}${'.'.repeat(24 - done)}]`;
-  $('signalPause').textContent = paused ? 'Play [P]' : 'Pause [P]';
+  $('signalPause').textContent = (paused ? 'Play' : 'Pause') + (matchMedia('(pointer: coarse)').matches ? '' : ' [P]');   // no keys on a phone
 }
 function run(now) {
   request = requestAnimationFrame(run);

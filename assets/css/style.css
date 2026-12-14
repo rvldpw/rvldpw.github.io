@@ -228,6 +228,18 @@ footer { padding: 22px 0 12px; }
 .transit .load { height: 16px; margin-bottom: 10px; padding: 2px; border: 2px solid rgb(var(--ph) / .7); }
 .transit .load i { display: block; width: 0; height: 100%; background: rgb(var(--ph)); }
 @keyframes jitter { 0% { translate: 0 0; } 50% { translate: -4px 1px; } 100% { translate: 3px -1px; } }
+/* phones: the room fades down, loads, and the terminal rises in */
+.transit.soft { background: var(--ink); animation: soft-in .22s ease-out; }
+.transit.soft > canvas, .transit.soft .err { display: none; }
+.transit.soft.out { transition: opacity .35s; }
+@keyframes soft-in { from { opacity: 0; } }
+@keyframes rise { from { translate: 0 18px; } }
+.tap-hint { display: none; }
+@media (pointer: coarse) {
+  .tap-hint { display: inline; }
+  html.inside { overflow: hidden; }                 /* a swipe inside the terminal never drags you back to the room */
+  .screen { overscroll-behavior: contain; }
+}
 
 /* ───────────── One close button everywhere, and room for it inside the curved glass ───────────── */
 :root { --glass-y: calc(4.9vh + 8px); --glass-x: calc(1.7vw + 2.2vmin + 14px); }   /* the frame's corners dip this far in */
@@ -337,24 +349,50 @@ kbd { display: inline-block; min-width: 1.5em; margin: 0 2px 2px 0; padding: 0 6
 .cab-info dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
 .cab-info dd { text-align: right; color: #ffd45a; }
 .touch { grid-area: touch; display: none; justify-content: center; gap: 10px; }
-.touch button { min-width: 52px; height: 46px; padding: 0 10px; border: 2px solid rgb(var(--ph) / .6); border-radius: 8px; user-select: none; -webkit-user-select: none; touch-action: none; }
-@media (pointer: coarse) { .touch { display: flex; } }
+.touch button { min-width: 52px; height: 46px; padding: 0 10px; border: 2px solid rgb(var(--ph) / .6); border-radius: 8px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+/* under a finger: only the buttons the game in front needs, sized for a thumb */
+@media (pointer: coarse) {
+  .kbd-hint { display: none; }
+  .touch { display: grid; grid-auto-columns: minmax(0, 1fr); justify-content: stretch; justify-self: center; width: min(100%, 440px); gap: 8px; }
+  .touch button { height: 58px; font-size: 1.25em; }
+  .touch button:active { border-color: var(--cyan); background: rgb(127 227 255 / .24); }
+  .touch [data-pad="fire"] { border-color: transparent; background: linear-gradient(90deg, var(--cyan), #c7a6ff 55%, var(--pink)); color: #05102c; text-shadow: none; }
+  .touch [data-pad="fire"]:active { filter: brightness(1.25); }
+  #arcade[data-playing="night"] .touch [data-pad]:not([data-pad="fire"]) { display: none; }
+  #arcade[data-playing="snake"] .touch { grid-template-areas: ". up ." "left down right"; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  #arcade[data-playing="snake"] .touch button { height: 46px; }
+  #arcade[data-playing="snake"] [data-pad="up"] { grid-area: up; }
+  #arcade[data-playing="snake"] [data-pad="left"] { grid-area: left; }
+  #arcade[data-playing="snake"] [data-pad="down"] { grid-area: down; }
+  #arcade[data-playing="snake"] [data-pad="right"] { grid-area: right; }
+  #arcade[data-playing="snake"] [data-pad="fire"] { display: none; }
+  #arcade[data-playing="bricks"] .touch { grid-template-columns: 1fr 1.4fr 1fr; }
+  #arcade[data-playing="bricks"] .touch button { grid-row: 1; }
+  #arcade[data-playing="bricks"] [data-pad="left"] { grid-column: 1; }
+  #arcade[data-playing="bricks"] [data-pad="fire"] { grid-column: 2; }
+  #arcade[data-playing="bricks"] [data-pad="right"] { grid-column: 3; }
+  #arcade[data-playing="bricks"] [data-pad="up"], #arcade[data-playing="bricks"] [data-pad="down"] { display: none; }
+}
 @media (max-width: 900px) {
-  .cab { grid-template: "bar" auto "menu" auto "stage" minmax(0, 1fr) "info" auto "touch" auto / minmax(0, 1fr); }
-  .cab-menu { flex-direction: row; justify-content: center; align-self: start; flex-wrap: wrap; gap: 8px; }
-  .cab-menu button { gap: 8px; padding: 6px 10px; }
-  .cab-menu canvas { width: 24px; height: 24px; }
+  .cab { grid-template: "bar" auto "menu" auto "stage" minmax(0, 1fr) "info" auto "touch" auto / minmax(0, 1fr); gap: 8px; }
+  .cab .wide { display: none; }                          /* ~/arcade says enough up here */
+  .cab-bar .snd { padding: 3px 10px; white-space: nowrap; }
+  .cab-menu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .cab-menu button { justify-content: center; gap: 6px; padding: 6px 2px; font-size: .95em; white-space: nowrap; }
+  .cab-menu canvas { flex: none; width: 18px; height: 18px; }
   .cab-menu h3, .cab-info h3, .cab-info .bests, .player { display: none; }
-  .cab-info { text-align: center; }
-  #playStatus { min-height: 1.3em; margin-top: 4px; }
+  .cab-info { font-size: .9em; text-align: center; }
+  #playStatus { min-height: 1.25em; margin-top: 2px; }
 }
 
 /* ───────────── Phones and narrow windows: a flat screen with a tab bar under the thumb ───────────── */
 @media (max-width: 860px) {
   .screen { font-size: 19px; padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
   .framed .crt { opacity: .55; }
+  .tube { transition-duration: .35s; }
+  .inside.zoom .tube { animation: rise .35s ease-out; }
   .bezel { display: none; }
-  .cab { padding: calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom)); }
+  .cab { padding: calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom)); }
   .titlebar { gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 16px 8px; font-size: 18px; white-space: nowrap; box-shadow: none; border-bottom: 1px solid rgb(var(--ph) / .28); }
   .titlebar .repo { display: none; }
   .shell { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 14px; }
@@ -404,7 +442,7 @@ kbd { display: inline-block; min-width: 1.5em; margin: 0 2px 2px 0; padding: 0 6
   .popup-in { max-height: 92vh; max-height: 92dvh; padding: 10px 16px 18px; }
 
   .db-win { grid-template: "bar" auto "side" auto "main" minmax(0, 1fr) / minmax(0, 1fr); gap: 10px; padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); }
-  .db .cab-bar a, .db .cab-bar b, .db .note, .db-side h3, .db-run .keys { display: none; }
+  .db .cab-bar a, .db .wide, .db .note, .db-side h3, .db-run .keys { display: none; }
   .db-side { flex-direction: row; flex-wrap: wrap; align-items: center; overflow: visible; }
   .db-side label { display: none; }
   .db select { flex: 1 1 40%; width: auto; min-width: 0; min-height: 40px; }
@@ -428,4 +466,17 @@ kbd { display: inline-block; min-width: 1.5em; margin: 0 2px 2px 0; padding: 0 6
   .lockup { right: 14px; gap: 7px; }
   .lockup span { font-size: clamp(30px, 8vw, 40px); letter-spacing: .5px; }
   .lockup small { font-size: 20px; }
+}
+
+/* A phone on its side: games on the left, screen in the middle, buttons under the right thumb */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .cab { grid-template: "bar bar bar" auto "menu stage touch" minmax(0, 1fr) / 128px minmax(0, 1fr) 180px; gap: 6px 12px; padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+  .cab-menu { display: flex; flex-direction: column; justify-content: center; align-self: center; }
+  .cab-info { display: none; }
+  .touch { align-self: center; }
+  #arcade[data-playing="night"] .touch [data-pad="fire"] { height: 130px; }
+  #arcade[data-playing="bricks"] .touch { grid-template-columns: 1fr 1fr; }
+  #arcade[data-playing="bricks"] .touch [data-pad="left"] { grid-area: 1 / 1; }
+  #arcade[data-playing="bricks"] .touch [data-pad="right"] { grid-area: 1 / 2; }
+  #arcade[data-playing="bricks"] .touch [data-pad="fire"] { grid-area: 2 / 1 / 3 / 3; }
 }

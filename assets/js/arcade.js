@@ -9,6 +9,8 @@ const status = $('playStatus');
 const help = $('playHelp');
 const box = $('arcade');
 const held = new Set();
+const touchy = matchMedia('(pointer: coarse)');          // a finger, not a keyboard
+const startLine = () => touchy.matches ? 'TAP TO START' : 'PRESS SPACE OR TAP';
 
 const best = key => { try { return Number(localStorage.getItem(key)) || 0; } catch { return 0; } };
 const keep = (key, score) => { if (score > best(key)) try { localStorage.setItem(key, score); } catch {} showBests(); };
@@ -118,6 +120,7 @@ const park = (() => {
 })();
 
 const night = {
+  button: 'Swing', tip: 'Tap when the marker is green. 10 balls.',
   help: '<p><kbd>Space</kbd> <kbd>Enter</kbd> or a tap swings.</p><p>Swing when the marker is in the green. Ten balls, longest total wins.</p>',
   reset() { this.n = 0; this.total = 0; this.t = 0; this.swung = null; this.result = null; this.state = 'ready'; this.marks = []; this.trail = []; this.shake = 0; this.record = false; },
   next() {
@@ -218,12 +221,12 @@ const night = {
     }
     if (this.state === 'ready') {
       neon('NIGHT GAME', 160, 55, 44, '#7fe3ff');
-      if (blink()) neon('PRESS SPACE OR TAP', 160, 82, 18, '#fff');
+      if (blink()) neon(startLine(), 160, 82, 18, '#fff');
     }
     if (this.state === 'over') {
       neon(`TOTAL ${this.total} M`, 160, 50, 34, '#ffd45a');
       if (this.record) neon('NEW BEST!', 160, 74, 22, '#ff93d0');
-      if (blink()) neon('PRESS TO PLAY AGAIN', 160, 94, 16, '#fff');
+      if (blink()) neon(touchy.matches ? 'TAP TO PLAY AGAIN' : 'PRESS TO PLAY AGAIN', 160, 94, 16, '#fff');
     }
   }
 };
@@ -250,6 +253,7 @@ function freeCell(body) {
 const APPLE = ['...s.g.', '...sgg.', '.rr.rr.', 'rhrrrrr', 'rhrrrrr', '.rrrrr.', '..r.r..'];
 
 const snake = {
+  button: 'Start', tip: 'Swipe or use the arrows to steer.',
   help: '<p><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> steer. A swipe works too.</p><p><kbd>Space</kbd> starts.</p>',
   reset() { this.body = [[10, 7], [9, 7], [8, 7]]; this.dir = this.want = [1, 0]; this.food = [14, 7]; this.clock = 0; this.score = 0; this.state = 'ready'; },
   press() {
@@ -306,13 +310,14 @@ const snake = {
     if (this.state === 'play') return;
     round(60, 134, 200, 62, 10, 'rgba(3,8,26,.84)');
     neon(this.state === 'over' ? 'GAME OVER' : 'SNAKE', 160, 154, 32, this.state === 'over' ? '#ff93d0' : '#8dffc4');
-    if (blink()) neon(this.state === 'over' ? 'PRESS TO RETRY' : 'PRESS SPACE OR TAP', 160, 180, 16, '#fff');
+    if (blink()) neon(this.state !== 'over' ? startLine() : touchy.matches ? 'TAP TO RETRY' : 'PRESS TO RETRY', 160, 180, 16, '#fff');
   }
 };
 
 // ───────────── Bricks ─────────────
 const ROW_COLORS = ['#ff6fae', '#c58bff', '#8b9dff', '#5fd4ff', '#72f0c4'];
 const bricks = {
+  button: 'Launch', tip: 'Slide to move. Tap to launch.',
   help: '<p>Move with the pointer or <kbd>←</kbd><kbd>→</kbd>.</p><p><kbd>Space</kbd> or a tap launches the ball. Three balls.</p>',
   reset() { this.x = 160; this.lives = 3; this.score = 0; this.wave = 1; this.build(); this.park(); },
   build() { this.blocks = []; for (let row = 0; row < 5; row++) for (let col = 0; col < 10; col++) this.blocks.push({ x: 9 + col * 30.4, y: 34 + row * 13, row }); },
@@ -385,7 +390,7 @@ const bricks = {
     if (this.state === 'play') return;
     round(60, 134, 200, 62, 10, 'rgba(3,8,26,.84)');
     neon(this.state === 'over' ? 'GAME OVER' : 'BRICKS', 160, 154, 32, this.state === 'over' ? '#ff93d0' : '#7fe3ff');
-    if (blink()) neon(this.state === 'over' ? 'PRESS TO RETRY' : 'PRESS SPACE OR TAP', 160, 180, 16, '#fff');
+    if (blink()) neon(this.state !== 'over' ? startLine() : touchy.matches ? 'TAP TO RETRY' : 'PRESS TO RETRY', 160, 180, 16, '#fff');
   }
 };
 
@@ -468,7 +473,9 @@ function choose(name) {
   current.reset();
   sparks = [];
   held.clear();
-  help.innerHTML = current.help;                 // our own fixed text
+  box.dataset.playing = name;                    // the buttons under a thumb depend on the game
+  document.querySelector('[data-pad="fire"]').textContent = current.button;
+  help.innerHTML = touchy.matches ? `<p>${current.tip}</p>` : current.help;   // our own fixed text
   status.textContent = '';
   showBests();
   for (const tab of document.querySelectorAll('[data-game]')) tab.setAttribute('aria-pressed', String(tab.dataset.game === name));
